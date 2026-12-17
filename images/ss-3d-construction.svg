@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Embleme 3D Siera Samy Construction">
+  <defs>
+    <radialGradient id="disc" cx="32%" cy="22%" r="78%">
+      <stop offset="0" stop-color="#17382e"/>
+      <stop offset=".42" stop-color="#0b1713"/>
+      <stop offset=".78" stop-color="#07100d"/>
+      <stop offset="1" stop-color="#020504"/>
+    </radialGradient>
+    <linearGradient id="frontGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d5f7ea"/>
+      <stop offset=".18" stop-color="#8ebead"/>
+      <stop offset=".42" stop-color="#47796b"/>
+      <stop offset=".68" stop-color="#244d40"/>
+      <stop offset="1" stop-color="#12352a"/>
+    </linearGradient>
+    <linearGradient id="sideGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b9889"/>
+      <stop offset=".5" stop-color="#315b4d"/>
+      <stop offset="1" stop-color="#10271f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e7af"/>
+      <stop offset=".25" stop-color="#c2a468"/>
+      <stop offset=".48" stop-color="#745a32"/>
+      <stop offset=".72" stop-color="#e1c684"/>
+      <stop offset="1" stop-color="#80683d"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef5f3"/>
+      <stop offset=".25" stop-color="#9aa9a5"/>
+      <stop offset=".52" stop-color="#4c5b57"/>
+      <stop offset=".78" stop-color="#ccd7d4"/>
+      <stop offset="1" stop-color="#66736f"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7777"/>
+      <stop offset=".32" stop-color="#ba2429"/>
+      <stop offset=".68" stop-color="#73070d"/>
+      <stop offset="1" stop-color="#df3b3d"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000" flood-opacity=".72"/>
+    </filter>
+    <filter id="textShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#000" flood-opacity=".9"/>
+    </filter>
+  </defs>
+
+  <circle cx="256" cy="256" r="244" fill="url(#disc)" stroke="#7f9c92" stroke-width="3"/>
+  <circle cx="256" cy="256" r="228" fill="none" stroke="url(#gold)" stroke-width="2" stroke-dasharray="5 12" opacity=".78"/>
+  <circle cx="256" cy="256" r="211" fill="none" stroke="#a8c3ba" stroke-width="1" opacity=".22"/>
+
+  <g filter="url(#shadow)">
+    <!-- stepped podium -->
+    <path d="M78 359 L256 416 L434 359 L256 304 Z" fill="#3f3322"/>
+    <path d="M78 359 L256 416 L256 436 L78 379 Z" fill="#806a43"/>
+    <path d="M256 416 L434 359 L434 379 L256 436 Z" fill="#2a281e"/>
+    <path d="M78 359 L256 304 L434 359" fill="none" stroke="url(#gold)" stroke-width="5"/>
+
+    <!-- left residential block -->
+    <path d="M92 352 L92 241 L158 209 L158 350 Z" fill="url(#frontGlass)" stroke="#b4ccc3" stroke-width="4"/>
+    <path d="M158 209 L210 234 L210 370 L158 350 Z" fill="url(#sideGlass)" stroke="#819d93" stroke-width="4"/>
+    <path d="M92 241 L158 209 L210 234 L144 267 Z" fill="#91ada3" stroke="#d7e2de" stroke-width="3"/>
+
+    <!-- central high-rise -->
+    <path d="M158 350 L158 150 L256 94 L256 322 Z" fill="url(#frontGlass)" stroke="#c4d7cf" stroke-width="5"/>
+    <path d="M256 94 L354 150 L354 350 L256 322 Z" fill="url(#sideGlass)" stroke="#99afa6" stroke-width="5"/>
+    <path d="M158 150 L256 94 L354 150 L256 210 Z" fill="#809f93" stroke="#dde7e3" stroke-width="4"/>
+
+    <!-- roof and modern crown -->
+    <path d="M215 132 L215 62 L256 40 L256 109 Z" fill="#a9c2b7" stroke="#e2ebe7" stroke-width="4"/>
+    <path d="M256 40 L297 62 L297 132 L256 109 Z" fill="#4f7566" stroke="#9db5ab" stroke-width="4"/>
+    <path d="M215 62 L256 40 L297 62 L256 84 Z" fill="#dfe8e4" stroke="#f4f7f5" stroke-width="3"/>
+
+    <!-- right tower -->
+    <path d="M354 350 L354 199 L420 232 L420 350 Z" fill="#3d6656" stroke="#aec2ba" stroke-width="4"/>
+    <path d="M420 232 L454 215 L454 350 L420 350 Z" fill="#18372d" stroke="#718d83" stroke-width="4"/>
+    <path d="M354 199 L420 232 L454 215 L388 182 Z" fill="#78978b" stroke="#d2ded9" stroke-width="3"/>
+
+    <!-- structural frame -->
+    <g fill="none" stroke="#dce8e3" stroke-width="3" opacity=".72">
+      <path d="M158 150 L256 94"/>
+      <path d="M256 94 L256 322"/>
+      <path d="M256 210 L354 150"/>
+      <path d="M158 196 L256 140"/>
+      <path d="M158 242 L256 186"/>
+      <path d="M158 288 L256 232"/>
+      <path d="M256 140 L354 196"/>
+      <path d="M256 186 L354 242"/>
+      <path d="M256 232 L354 288"/>
+    </g>
+
+    <!-- windows with depth -->
+    <g fill="#06140f" stroke="#b9d1c7" stroke-width="2" opacity=".95">
+      <rect x="178" y="163" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="178" y="213" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="178" y="263" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="222" y="137" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="222" y="187" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="222" y="237" width="24" height="26" transform="skewY(-29)"/>
+      <rect x="272" y="126" width="22" height="28" transform="skewY(29)"/>
+      <rect x="272" y="178" width="22" height="28" transform="skewY(29)"/>
+      <rect x="272" y="230" width="22" height="28" transform="skewY(29)"/>
+    </g>
+
+    <!-- ground-level building entrance -->
+    <path d="M222 322 L222 282 L256 262 L290 282 L290 322 Z" fill="#10251e" stroke="url(#steel)" stroke-width="4"/>
+    <path d="M256 262 L256 322" stroke="#bcd0c8" stroke-width="3"/>
+    <path d="M222 282 L256 262 L290 282" fill="none" stroke="url(#gold)" stroke-width="4"/>
+
+    <!-- suspended crane motif -->
+    <path d="M72 250 L72 105 L152 72" fill="none" stroke="url(#steel)" stroke-width="7" stroke-linecap="square"/>
+    <path d="M72 105 L152 72" fill="none" stroke="#b4c3bf" stroke-width="2"/>
+    <path d="M152 72 L152 128" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <rect x="141" y="126" width="22" height="16" rx="2" fill="#9a7d48" stroke="#d6bc7a" stroke-width="2"/>
+
+    <!-- blueprints / drafting motif -->
+    <g fill="none" stroke="#b8d3c9" stroke-width="2" opacity=".58">
+      <circle cx="398" cy="128" r="42"/>
+      <circle cx="398" cy="128" r="29"/>
+      <path d="M398 86 V170 M356 128 H440"/>
+      <path d="M398 128 L428 98"/>
+    </g>
+
+    <!-- SS wordmark -->
+    <g filter="url(#textShadow)">
+      <text x="256" y="350" text-anchor="middle" fill="#050505" stroke="#050505" stroke-width="16" font-family="Arial,sans-serif" font-size="104" font-weight="900" letter-spacing="-7">SS</text>
+      <text x="256" y="350" text-anchor="middle" fill="url(#red)" stroke="#ff9b97" stroke-width="2" font-family="Arial,sans-serif" font-size="104" font-weight="900" letter-spacing="-7">SS</text>
+    </g>
+
+    <!-- company nameplate -->
+    <rect x="78" y="363" width="356" height="54" rx="5" fill="#09110e" stroke="url(#steel)" stroke-width="3"/>
+    <text x="256" y="398" text-anchor="middle" fill="#edf3f1" font-family="Arial,sans-serif" font-size="31" font-weight="800" letter-spacing="3">CONSTRUCTION</text>
+  </g>
+
+  <text x="256" y="448" text-anchor="middle" fill="#cfd9d5" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="5">PROMOTION IMMOBILIERE</text>
+</svg>
