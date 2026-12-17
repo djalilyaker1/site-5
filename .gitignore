@@ -1,0 +1,11 @@
+# Système
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Éditeur
+.vscode/
+.idea/
+
+# Journaux
+*.log
