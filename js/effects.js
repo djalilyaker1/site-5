@@ -1,98 +1,81 @@
-/* Effets Dot Grid + Spotlight Card (inspirés de React Bits, sans dépendance) */
-(function () {
-    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+(() => {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const scene = document.querySelector('.hero-emblem');
+  const medal = scene.querySelector('.medallion');
 
-    function track(zone, target) {
-        zone.addEventListener("pointermove", function (e) {
-            var r = zone.getBoundingClientRect();
-            target.style.setProperty("--mx", (e.clientX - r.left) + "px");
-            target.style.setProperty("--my", (e.clientY - r.top) + "px");
-        });
+  // Chaque profil superposé reprend le contour transparent du logo ou celui du cercle.
+  function extrude(parent, className, count, depth) {
+    const layers = document.createDocumentFragment();
+    for (let i = 1; i <= count; i++) {
+      const layer = document.createElement('span');
+      layer.className = className;
+      layer.style.setProperty('--layer', (depth * i / count).toFixed(2));
+      layers.append(layer);
     }
+    parent.prepend(layers);
+  }
+  extrude(medal, 'flute', 13, 4.8);
+  extrude(medal.querySelector('.relief'), 'layer', 10, 2.6);
 
-    var hero = document.querySelector(".hero");
-    if (hero) {
-        var dots = document.createElement("div");
-        dots.className = "hero-dots";
-        dots.setAttribute("aria-hidden", "true");
-        hero.insertBefore(dots, hero.firstChild);
-        if (fine && !reduce) track(hero, dots);
+  let visible = false;
+  let frame = 0;
+  let pointer = null;
+  let pitch = 10;
+  let yaw = -17;
+  let last = 0;
+
+  function render(now) {
+    const elapsed = Math.min(64, now - last);
+    // Limite le travail lorsque l'emblème est au repos.
+    if (elapsed >= (pointer ? 14 : 32)) {
+      last = now;
+      const blend = 1 - Math.exp(-elapsed / 180);
+      const targetX = pointer ? 6 - pointer.y * 15 : 9 + Math.sin(now / 2600) * 4;
+      const targetY = pointer ? -6 + pointer.x * 23 : -13 + Math.sin(now / 3300) * 8;
+      pitch += (targetX - pitch) * blend;
+      yaw += (targetY - yaw) * blend;
+      medal.style.setProperty('--pitch', pitch.toFixed(2) + 'deg');
+      medal.style.setProperty('--yaw', yaw.toFixed(2) + 'deg');
+      medal.style.setProperty('--light', (50 + yaw * 1.5).toFixed(1) + '%');
     }
+    frame = requestAnimationFrame(render);
+  }
 
-    if (!fine || reduce) return;
-    document.querySelectorAll(".principle-card, .service-panel").forEach(function (card) {
-        var spot = document.createElement("span");
-        spot.className = "spot";
-        spot.setAttribute("aria-hidden", "true");
-        card.appendChild(spot);
-        track(card, spot);
-    });
-})();
-
-/* Emblème 3D (suit la souris), inclinaison des cartes, barre de progression, reflet aluminium */
-(function () {
-    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    var bar = document.createElement("div");
-    bar.className = "scroll-progress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
-    function progress() {
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.transform = "scaleX(" + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ")";
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    if (visible && !document.hidden && !reducedMotion.matches) {
+      frame = requestAnimationFrame(render);
+    } else if (reducedMotion.matches) {
+      medal.removeAttribute('style');
     }
-    window.addEventListener("scroll", progress, { passive: true });
-    progress();
+  }
 
-    var alu = document.querySelector(".aluminium-visual");
-    if (alu) {
-        var sheen = document.createElement("span");
-        sheen.className = "sheen";
-        sheen.setAttribute("aria-hidden", "true");
-        alu.appendChild(sheen);
-    }
+  scene.addEventListener('pointermove', event => {
+    if (!finePointer.matches || reducedMotion.matches) return;
+    const rect = scene.getBoundingClientRect();
+    pointer = {
+      x: 2 * (event.clientX - rect.left) / rect.width - 1,
+      y: 2 * (event.clientY - rect.top) / rect.height - 1
+    };
+  });
+  scene.addEventListener('pointerleave', () => { pointer = null; });
+  reducedMotion.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
 
-    var coin = document.getElementById("coin");
-    if (coin) {
-        for (var i = 1; i <= 10; i++) {
-            var layer = document.createElement("i");
-            layer.style.setProperty("--z", (-i * 2) + "px");
-            coin.insertBefore(layer, coin.firstChild);
-        }
-    }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncMotion();
+    }).observe(scene);
 
-    var scene = document.getElementById("tiltScene");
-    if (scene && !reduce) {
-        var rx = -8, ry = 14, tx = -8, ty = 14, lastMove = -9999;
-        if (fine) {
-            window.addEventListener("pointermove", function (e) {
-                ty = (e.clientX / window.innerWidth - 0.5) * 2 * 32;
-                tx = -(e.clientY / window.innerHeight - 0.5) * 2 * 22;
-                lastMove = performance.now();
-            });
-        }
-        (function frame(now) {
-            if (now - lastMove > 2500) {
-                ty = Math.sin(now / 2200) * 18;
-                tx = -8 + Math.cos(now / 2800) * 7;
-            }
-            rx += (tx - rx) * 0.08;
-            ry += (ty - ry) * 0.08;
-            scene.style.setProperty("--rx", rx.toFixed(2) + "deg");
-            scene.style.setProperty("--ry", ry.toFixed(2) + "deg");
-            requestAnimationFrame(frame);
-        })(performance.now());
-    }
-
-    if (!fine || reduce) return;
-    document.querySelectorAll(".principle-card, .service-panel").forEach(function (card) {
-        card.addEventListener("pointermove", function (e) {
-            var r = card.getBoundingClientRect();
-            var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-            card.style.transform = "perspective(900px) rotateX(" + (-y * 5) + "deg) rotateY(" + (x * 6) + "deg)";
-        });
-        card.addEventListener("pointerleave", function () { card.style.transform = ""; });
-    });
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in-view');
+        reveal.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -12px 0px' });
+    document.querySelectorAll('.reveal').forEach(item => reveal.observe(item));
+  }
 })();

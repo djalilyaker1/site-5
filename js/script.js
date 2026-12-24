@@ -1,141 +1,63 @@
-document.addEventListener("DOMContentLoaded", function () {
-    document.body.classList.add("js-ready");
+(() => {
+  const header = document.querySelector('.site-header');
+  const progress = document.querySelector('.progress');
+  const sections = [...document.querySelectorAll('main .section')];
+  const links = [...header.querySelectorAll('a[href^="#"]:not(.brand)')];
+  const services = [...document.querySelectorAll('.services-list details')];
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const revealItems = document.querySelectorAll(".reveal");
-
-    if ("IntersectionObserver" in window && !reduceMotion) {
-        const revealObserver = new IntersectionObserver(function (entries, observer) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("is-visible");
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-        revealItems.forEach(function (item) { revealObserver.observe(item); });
-    } else {
-        revealItems.forEach(function (item) { item.classList.add("is-visible"); });
-    }
-
-    const gallery = document.getElementById("projectGallery");
-    const lightbox = document.getElementById("galleryLightbox");
-    if (!gallery || !lightbox) return;
-
-    const emptyState = document.getElementById("galleryEmpty");
-    const imageElement = document.getElementById("lightboxImage");
-    const caption = document.getElementById("lightboxCaption");
-    const closeButton = lightbox.querySelector("[data-lightbox-close]");
-    const previousButton = lightbox.querySelector("[data-lightbox-prev]");
-    const nextButton = lightbox.querySelector("[data-lightbox-next]");
-    const zoomInButton = lightbox.querySelector("[data-zoom-in]");
-    const zoomOutButton = lightbox.querySelector("[data-zoom-out]");
-    const photos = Array.isArray(window.BIRKHADEM_PHOTOS) ? window.BIRKHADEM_PHOTOS : [];
-
-    photos.forEach(function (photo) {
-        if (!photo || !photo.src) return;
-        const descriptions = typeof photo.alt === "string" ? { fr: photo.alt } : (photo.alt || {});
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "gallery-card";
-        card.dataset.src = photo.src;
-        card.dataset.altFr = descriptions.fr || "Projet Birkhadem";
-        card.dataset.altEn = descriptions.en || descriptions.fr || "Birkhadem project";
-        card.dataset.altAr = descriptions.ar || descriptions.fr || "مشروع بئر خادم";
-        card.setAttribute("aria-label", card.dataset.altFr);
-
-        const image = document.createElement("img");
-        image.src = photo.src;
-        image.alt = card.dataset.altFr;
-        image.loading = "lazy";
-        image.onerror = function () {
-            card.remove();
-            updateEmptyState();
-        };
-        card.appendChild(image);
-        gallery.appendChild(card);
+  let activeSection;
+  function followSection() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const fraction = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    progress.style.transform = 'scaleX(' + fraction + ')';
+    const current = sections.filter(item => item.getBoundingClientRect().top < header.offsetHeight + innerHeight * .28).pop();
+    const id = fraction > .999 ? 'contact' : current?.id;
+    if (id === activeSection) return;
+    activeSection = id;
+    links.forEach(link => {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
+  }
 
-    function galleryCards() {
-        return Array.from(gallery.querySelectorAll(".gallery-card"));
-    }
+  // Ouvre la bonne fiche avant le défilement, même depuis une ancienne URL.
+  function showService(hash) {
+    const target = services.find(item => hash === '#' + item.id);
+    if (!target) return;
+    services.forEach(item => { item.open = item === target; });
+    // Garde l’intitulé de la rubrique visible si la fiche tient sous la barre fixe.
+    const sectionTop = target.closest("section").getBoundingClientRect().top;
+    const box = target.getBoundingClientRect();
+    const offset = Math.min(box.top - sectionTop, innerHeight - header.offsetHeight - box.height - 24);
+    target.style.scrollMarginTop = Math.max(16, offset) + "px";
+  }
+  document.querySelectorAll('.trades a').forEach(link => {
+    link.addEventListener('click', () => showService(link.hash));
+  });
+  window.addEventListener('hashchange', () => showService(location.hash));
+  showService(location.hash);
 
-    function updateEmptyState() {
-        const hasPhotos = galleryCards().length > 0;
-        gallery.hidden = !hasPhotos;
-        if (emptyState) emptyState.hidden = hasPhotos;
-    }
+  // La chasse d’Orbitron est plus large que celle des polices de remplacement.
+  const title = document.querySelector('h1');
+  function fitHeadline() {
+    title.style.removeProperty('font-size');
+    const word = title.querySelector('em');
+    if (!word || document.documentElement.lang === 'ar') return;
+    const room = title.clientWidth * (innerWidth > 760 ? .96 : .99);
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    const width = word.getBoundingClientRect().width;
+    if (width > room) title.style.fontSize = (size * room / width) + 'px';
+  }
 
-    updateEmptyState();
-
-    let currentIndex = 0;
-    let zoom = 1;
-    let activeCards = [];
-
-    function selectedAlt(card) {
-        const language = window.SS_CURRENT_LANGUAGE || "fr";
-        return card.dataset["alt" + language.toUpperCase()] || card.dataset.altFr || "Projet Birkhadem";
-    }
-
-    function updateZoom() {
-        imageElement.style.transform = "scale(" + zoom + ")";
-        imageElement.style.cursor = zoom > 1 ? "zoom-out" : "zoom-in";
-    }
-
-    function showImage(index) {
-        if (!activeCards.length) return;
-        currentIndex = (index + activeCards.length) % activeCards.length;
-        const card = activeCards[currentIndex];
-        imageElement.src = card.dataset.src;
-        imageElement.alt = selectedAlt(card);
-        caption.textContent = selectedAlt(card) + " - " + (currentIndex + 1) + " / " + activeCards.length;
-        zoom = 1;
-        updateZoom();
-        previousButton.hidden = activeCards.length < 2;
-        nextButton.hidden = activeCards.length < 2;
-    }
-
-    function openLightbox(card) {
-        activeCards = galleryCards();
-        currentIndex = activeCards.indexOf(card);
-        if (currentIndex < 0) currentIndex = 0;
-        showImage(currentIndex);
-        lightbox.classList.add("is-open");
-        lightbox.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-        closeButton.focus();
-    }
-
-    function closeLightbox() {
-        lightbox.classList.remove("is-open");
-        lightbox.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
-        imageElement.removeAttribute("src");
-    }
-
-    gallery.addEventListener("click", function (event) {
-        const card = event.target.closest(".gallery-card");
-        if (card) openLightbox(card);
-    });
-    closeButton.addEventListener("click", closeLightbox);
-    lightbox.addEventListener("click", function (event) {
-        if (event.target === lightbox) closeLightbox();
-    });
-    previousButton.addEventListener("click", function () { showImage(currentIndex - 1); });
-    nextButton.addEventListener("click", function () { showImage(currentIndex + 1); });
-    zoomInButton.addEventListener("click", function () { zoom = Math.min(zoom + .25, 3); updateZoom(); });
-    zoomOutButton.addEventListener("click", function () { zoom = Math.max(zoom - .25, 1); updateZoom(); });
-    imageElement.addEventListener("click", function () { zoom = zoom > 1 ? 1 : 1.75; updateZoom(); });
-    lightbox.addEventListener("wheel", function (event) {
-        if (!lightbox.classList.contains("is-open")) return;
-        event.preventDefault();
-        zoom = Math.max(1, Math.min(3, zoom + (event.deltaY < 0 ? .15 : -.15)));
-        updateZoom();
-    }, { passive: false });
-    document.addEventListener("keydown", function (event) {
-        if (!lightbox.classList.contains("is-open")) return;
-        if (event.key === "Escape") closeLightbox();
-        if (event.key === "ArrowLeft") showImage(currentIndex - 1);
-        if (event.key === "ArrowRight") showImage(currentIndex + 1);
-    });
-});
+  function refresh() {
+    fitHeadline();
+    followSection();
+  }
+  window.addEventListener('scroll', followSection, { passive: true });
+  window.addEventListener('resize', refresh);
+  window.addEventListener('languagechange', refresh);
+  document.fonts.ready.then(refresh);
+  document.fonts.addEventListener("loadingdone", refresh);
+  if ('ResizeObserver' in window) new ResizeObserver(followSection).observe(document.body);
+  refresh();
+})();

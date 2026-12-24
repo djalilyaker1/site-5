@@ -1,62 +1,100 @@
-/* Effets inspirés de React Bits, réécrits en CSS/JS pur (aucune dépendance) */
+/* Médaillon en perspective, avec chant, biseaux et relief indépendants */
+.hero-emblem {
+  --metal: conic-gradient(from -18deg, #a38653, #f3e6c4 7%, #b79b67 13%, #725837 21%,
+    #d7c193 26%, #f3e6c4 32%, #aa8d59 40%, #735a38 48%, #b79b67 55%,
+    #f3e6c4 63%, #aa8d59 70%, #735a38 76%, #d7c193 84%, #f3e6c4 92%, #a38653);
+  width: min(95%, 58svh, 555px); aspect-ratio: 1; justify-self: center; position: relative;
+  perspective: 2350px; container-type: inline-size;
+}
+.hero-emblem::before {
+  content: ""; position: absolute; inset: 7% 0 -5% 6%; border-radius: 50%;
+  background: #000; filter: blur(30px); opacity: .64; transform: rotateY(-12deg);
+}
+.medallion, .relief { transform-style: preserve-3d; }
+.medallion {
+  position: absolute; inset: 1.5%; transform: rotateX(var(--pitch, 10deg)) rotateY(var(--yaw, -17deg));
+}
+.medallion-face, .rim, .flute, .medallion-face::before, .medallion-face::after, .inner-rim, .inner-rim::before, .inner-rim::after {
+  position: absolute; inset: 0; border-radius: 50%;
+}
+.rim, .flute {
+  background: var(--metal);
+  box-shadow: inset 0 0 0 2px rgba(8,10,13,.55);
+}
+.flute { transform: translateZ(calc(-1 * var(--layer) * 1cqw)); filter: brightness(.63); }
+.flute:nth-of-type(3n) { filter: brightness(.82); }
+.rim { transform: translateZ(-5cqw); }
+.medallion-face {
+  background: var(--metal); box-shadow: 0 0 0 1px #3a3122, inset 0 0 0 .18cqw #d7c193;
+  transform: translateZ(0);
+}
+.medallion-face::before {
+  content: ""; inset: 1.05%;
+  background: linear-gradient(125deg, #14191e 9%, #242a2c 21%, #0b1014 42%, #11171d 78%, #080a0d);
+  box-shadow: inset 0 0 0 .35cqw #080a0d, inset 0 0 0 .55cqw #a38653, inset 0 .5cqw 1.5cqw .55cqw #080a0d;
+}
+.medallion-face::after {
+  content: ""; inset: 2%; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, #b79b67 0 .22deg, transparent .22deg 1.5deg);
+  mask-image: radial-gradient(closest-side, transparent 97.5%,#000 97.6%);
+}
+.inner-rim {
+  inset: 12.2%; background: var(--metal); box-shadow: 0 .3cqw .8cqw .2cqw #030405;
+}
+.inner-rim::before {
+  content: ""; inset: 1.25%;
+  background: radial-gradient(ellipse at var(--light, 36%) 15%, #26332f 0%, #141d1d 34%, #0b1014 78%);
+  box-shadow: inset 0 0 0 .3cqw #080a0d, inset 0 0 0 .42cqw #b79b67, inset .7cqw 1.1cqw 2.6cqw .4cqw rgba(0,0,0,.76);
+}
+.inner-rim::after {
+  content: ""; inset: 2%; opacity: .26;
+  background: repeating-linear-gradient(115deg, transparent 0 2px, rgba(174,185,192,.1) 2px 3px);
+}
+.engraving {
+  position: absolute; inset: 0; width: 100%; height: 100%; font: 700 25px var(--display);
+  filter: drop-shadow(0 1.2px 0 #725837) drop-shadow(0 3px 1px #050607);
+}
+.relief {
+  width: 56%; aspect-ratio: 459/337; position: absolute; left: 22%; top: 27%;
+  transform: translateZ(1cqw);
+}
+.relief img, .relief .layer { position: absolute; width: 100%; height: 100%; inset: 0; }
+.relief .layer {
+  transform: translateZ(calc(var(--layer) * 1cqw));
+  filter: brightness(.65);
+  background: url("../images/logo-crop.png") center/contain no-repeat;
+}
+.relief img {
+  transform: translateZ(2.7cqw);
+  filter: brightness(1.26) saturate(1.05) drop-shadow(0 .4px 0 #c8ad7d) drop-shadow(.8cqw 1.2cqw .75cqw rgba(0,0,0,.85));
+}
+@media (max-width: 960px) { .hero-emblem { width: 98%; } }
+@media (max-width: 760px) {
+  .hero-emblem { width: min(76%, 332px); margin-top: 36px; }
+  .medallion { --pitch: 6deg; --yaw: -9deg; }
+}
 
-/* 1. Shiny Text : reflet doré qui traverse le mot en surbrillance du titre */
-.industrial-site .hero h1 em{background:linear-gradient(110deg,#b79b67 35%,#f3e6c4 50%,#b79b67 65%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shiny-sweep 4.5s linear infinite}
-@keyframes shiny-sweep{from{background-position:120% 0}to{background-position:-20% 0}}
-
-/* 2. Dot Grid : grille de points dans le hero, éclairée autour du curseur */
-.hero-dots{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(183,155,103,.12) 1.2px,transparent 1.7px) 0 0/30px 30px}
-.hero-dots::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(214,189,135,.9) 1.4px,transparent 1.9px) 0 0/30px 30px;-webkit-mask-image:radial-gradient(240px circle at var(--mx,72%) var(--my,40%),#000,transparent 72%);mask-image:radial-gradient(240px circle at var(--mx,72%) var(--my,40%),#000,transparent 72%)}
-
-/* 3. Spotlight Card : lueur dorée qui suit la souris sur les cartes */
-.principle-card,.service-panel{position:relative}
-.spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(183,155,103,.16),transparent 70%)}
-.principle-card:hover .spot,.service-panel:hover .spot{opacity:1}
-
-@media(prefers-reduced-motion:reduce){.industrial-site .hero h1 em{animation:none}}
-
-/* 4. Emblème 3D : pièce SS extrudée, anneaux gyroscopiques, tour en aluminium */
-.hero-emblem{perspective:1100px}
-.tilt-scene{position:relative;width:330px;height:330px;transform-style:preserve-3d;transform:rotateX(var(--rx,-8deg)) rotateY(var(--ry,14deg));will-change:transform}
-.coin{position:absolute;inset:0;transform-style:preserve-3d}
-.coin i{position:absolute;inset:0;border-radius:50%;background:#7a653b;transform:translateZ(var(--z))}
-.coin i:nth-child(odd){background:#8d7646}
-.coin-face{position:absolute;inset:18px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transform:translateZ(2px);background:radial-gradient(circle at 30% 20%,#edf4f0,#97ad9f 55%,#31483e);box-shadow:inset 0 0 0 7px rgba(8,20,15,.42),0 18px 45px rgba(0,0,0,.32);color:#eef3ef;font-family:var(--display)}
-.coin-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.42))}
-.coin-face small{position:absolute;bottom:20px;z-index:2;color:#e7dba8;font-size:7px;letter-spacing:.12em;text-shadow:0 2px 6px #000}
-.coin-face span{font-size:84px;font-weight:800;line-height:1;letter-spacing:.04em;text-shadow:0 2px 0 rgba(255,255,255,.35)}
-.coin-face small{font-size:8px;letter-spacing:.2em;line-height:1.5;text-align:center;font-weight:700}
-.gyro{position:absolute;inset:-34px;border:1px solid rgba(183,155,103,.55);border-radius:50%}
-.gyro::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#f0dfb4;box-shadow:0 0 14px #b79b67}
-.g1{animation:gyro1 16s linear infinite}
-.g2{inset:-62px;border-style:dashed;border-color:rgba(176,194,198,.3);animation:gyro2 24s linear infinite}
-@keyframes gyro1{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
-@keyframes gyro2{from{transform:rotateY(68deg) rotateZ(0)}to{transform:rotateY(68deg) rotateZ(-360deg)}}
-.tower{position:absolute;left:-56px;bottom:-14px;width:54px;height:168px;transform-style:preserve-3d;transform:translateZ(70px) rotateY(-24deg);animation:tower-bob 5s ease-in-out infinite}
-.tower b{position:absolute;inset:0;border:1px solid rgba(214,189,135,.65);background:repeating-linear-gradient(0deg,transparent 0 12px,rgba(214,189,135,.4) 12px 13px),repeating-linear-gradient(90deg,transparent 0 13px,rgba(214,189,135,.4) 13px 14px),linear-gradient(160deg,rgba(210,222,226,.16),rgba(14,20,26,.92))}
-.tower b:nth-child(1){transform:translateZ(27px)}.tower b:nth-child(2){transform:rotateY(90deg) translateZ(27px)}
-.tower b:nth-child(3){transform:rotateY(180deg) translateZ(27px)}.tower b:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}
-@keyframes tower-bob{50%{translate:0 -14px}}
-
-/* 5. Retouches du thème sombre : accents or, filets métalliques */
-.section-kicker{color:#b79b67}
-.site-header{border-bottom-color:rgba(183,155,103,.28)}
-.principle-card,.service-panel{transition:transform .25s ease,border-color .3s ease,opacity .75s ease}
-.principle-card:hover,.service-panel:hover{border-color:rgba(183,155,103,.55)}
-.scroll-progress{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#b79b67,#f3e6c4);pointer-events:none}
-
-/* 6. Aluminium : reflet métallique qui balaie le visuel */
-.aluminium-visual{overflow:hidden}
-.sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.11) 50%,transparent 60%);transform:translateX(-100%);animation:sheen 6s ease-in-out infinite}
-@keyframes sheen{60%,100%{transform:translateX(100%)}}
-
-@media(prefers-reduced-motion:reduce){.g1,.g2,.tower,.sheen{animation:none}}
-
-/* 7. Version arabe (RTL) : l'emblème 3D passe à gauche, le texte reste à droite */
-html[dir="rtl"] .hero-emblem{right:auto;left:clamp(25px,10vw,170px);direction:ltr}
-html[dir="rtl"] .emblem-index{right:auto;left:42px}
-html[dir="rtl"] .emblem-label{left:auto;right:32px}
-html[dir="rtl"] .hero-dots{--mx:28%;--my:40%}
-html[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
-@media(max-width:1100px){html[dir="rtl"] .hero-emblem{right:auto;left:25px}}
-@media(max-width:760px){html[dir="rtl"] .hero-emblem{right:auto;left:-115px}}
+/* Mouvements discrets et indications d’interaction */
+.progress { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+[dir="rtl"] .progress { transform-origin: right; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: arrive .72s cubic-bezier(.22,.72,.34,1) both; }
+  .hero-emblem { animation: arrive .85s .06s ease-out both; }
+  .reveal.in-view { animation: arrive .65s ease-out; }
+  .project:nth-child(2).in-view { animation-delay: .08s; }
+  .project:nth-child(3).in-view { animation-delay: .16s; }
+  .project.in-view { animation-fill-mode: backwards; }
+  .drawing svg { transition: transform .65s cubic-bezier(.22,.72,.34,1); }
+  .project:hover .drawing svg { transform: scale(1.04); }
+  .trades svg, summary::after { transition: transform .25s; }
+  .trades a:hover svg { transform: translateY(-3px); }
+  .footer-action:is([href], .footer-phone-card):hover { transform: translateY(-4px); }
+  details[open] p { animation: arrive .32s ease-out; }
+  details[open] summary::after { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .action-button:hover { transform: none; }
+}
